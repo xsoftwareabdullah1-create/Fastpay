@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() => runApp(const FastPayApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const FastPayApp());
+}
 
 class FastPayApp extends StatefulWidget {
   const FastPayApp({super.key});
@@ -11,8 +15,54 @@ class FastPayApp extends StatefulWidget {
 class _FastPayAppState extends State<FastPayApp> {
   ThemeMode mode = ThemeMode.light;
   String language = 'English';
-  void toggleTheme() => setState(() => mode = mode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light);
-  void setLanguage(String value) => setState(() => language = value);
+  bool loaded = false;
+
+  static const languageLocales = <String, Locale>{
+    'English': Locale('en'),
+    'हिन्दी': Locale('hi'),
+    'اردو': Locale('ur'),
+    'বাংলা': Locale('bn'),
+    'தமிழ்': Locale('ta'),
+    'తెలుగు': Locale('te'),
+    'मराठी': Locale('mr'),
+    'ગુજરાતી': Locale('gu'),
+    'ಕನ್ನಡ': Locale('kn'),
+    'മലയാളം': Locale('ml'),
+    'ਪੰਜਾਬੀ': Locale('pa'),
+    'Español': Locale('es'),
+    'Français': Locale('fr'),
+    'العربية': Locale('ar'),
+    '中文': Locale('zh'),
+    '日本語': Locale('ja'),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      mode = prefs.getBool('fastpay_dark_mode') == true ? ThemeMode.dark : ThemeMode.light;
+      language = prefs.getString('fastpay_language') ?? 'English';
+      if (!languageLocales.containsKey(language)) language = 'English';
+      loaded = true;
+    });
+  }
+
+  void toggleTheme() {
+    setState(() => mode = mode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light);
+    SharedPreferences.getInstance().then((p) => p.setBool('fastpay_dark_mode', mode == ThemeMode.dark));
+  }
+
+  void setLanguage(String value) {
+    if (!languageLocales.containsKey(value)) return;
+    setState(() => language = value);
+    SharedPreferences.getInstance().then((p) => p.setString('fastpay_language', value));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +70,18 @@ class _FastPayAppState extends State<FastPayApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'FastPay',
+      locale: languageLocales[language] ?? const Locale('en'),
+      supportedLocales: languageLocales.values.toList(),
       themeMode: mode,
       theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seed), useMaterial3: true, scaffoldBackgroundColor: const Color(0xFFF7F7FC), fontFamily: 'Roboto'),
       darkTheme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark), useMaterial3: true, brightness: Brightness.dark),
-      home: FastPayShell(onTheme: toggleTheme, onLanguage: setLanguage, language: language, dark: mode == ThemeMode.dark),
+      builder: (context, child) {
+        final rtl = language == 'اردو' || language == 'العربية';
+        return Directionality(textDirection: rtl ? TextDirection.rtl : TextDirection.ltr, child: child ?? const SizedBox.shrink());
+      },
+      home: loaded
+          ? FastPayShell(onTheme: toggleTheme, onLanguage: setLanguage, language: language, dark: mode == ThemeMode.dark)
+          : const Scaffold(body: Center(child: CircularProgressIndicator())),
     );
   }
 }
