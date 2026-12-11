@@ -1,10 +1,10 @@
-name: Deploy FastPay Web to GitHub Pages
+name: Deploy FastPay Information Website
 
 on:
   push:
     branches: [main]
     paths:
-      - "web/**"
+      - "site/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -20,24 +20,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install dependencies
-        run: npm install
-      - name: Build static website
-        run: npm run build -- --base=/Fastpay/
-      - name: Upload Pages artifact
+      - name: Upload information website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web/dist
+          path: site
 
   deploy:
     environment:
