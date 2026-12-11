@@ -102,7 +102,7 @@ class _FastPayShellState extends State<FastPayShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(onSend: () => setState(() => tab = 0), onScan: () => _showDemo(context, 'Scan & Pay', 'Camera and real QR payment processing will be connected only after a secure payment-provider integration.'), onRewards: () => setState(() => tab = 2)),
+      HomePage(onSend: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendMoneyPage())), onScan: () => _showDemo(context, 'Scan & Pay', 'Camera and real QR payment processing will be connected only after a secure payment-provider integration.'), onRewards: () => setState(() => tab = 2)),
       const ActivityPage(),
       const RewardsPage(),
       const MoneyLabPage(),
