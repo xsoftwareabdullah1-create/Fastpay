@@ -1,4 +1,4 @@
-import { activity, demoBalance, demoUser, type Activity } from "./demo-data";
+import { activity as localActivity, demoBalance as localBalance, demoUser as localUser, type Activity } from "./demo-data";
 import { getModeLabel } from "./demo-runtime.js";
 import "./style.css";
 
@@ -10,6 +10,34 @@ let page: Page = "Home";
 let notice = "";
 let amount = "250";
 let showDemoScan = false;
+let activityRows: Activity[] = localActivity;
+let demoBalance = localBalance;
+let demoUser = localUser;
+let apiStatus = "Connecting to demo API…";
+const apiBase = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\\/$/, "");
+
+async function loadDemoData(): Promise<void> {
+  try {
+    const [profileResponse, activityResponse] = await Promise.all([
+      fetch(`${apiBase}/api/v1/demo/profile`),
+      fetch(`${apiBase}/api/v1/demo/activity`)
+    ]);
+    if (!profileResponse.ok || !activityResponse.ok) throw new Error("Demo API request failed");
+    const profile = await profileResponse.json() as { mode: string; name: string; handle: string; financialAccountsConnected: boolean };
+    const records = await activityResponse.json() as { mode: string; items: Array<{ id: string; title: string; amount: number; direction: "in" | "out"; status: "Completed" | "Pending" }> };
+    if (profile.mode !== "demo" || records.mode !== "demo" || profile.financialAccountsConnected) throw new Error("Unexpected API mode");
+    demoUser = { name: profile.name, initials: profile.name.slice(0,1).toUpperCase(), handle: profile.handle };
+    activityRows = records.items.map(item => ({ ...item, detail: "Java demo API", date: "Demo record" }));
+    apiStatus = "Java demo API connected";
+  } catch {
+    activityRows = localActivity;
+    demoBalance = localBalance;
+    demoUser = localUser;
+    apiStatus = "Local demo data · API offline";
+  }
+  render();
+}
+
 
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
 const icon = (name: string) => {
@@ -37,12 +65,12 @@ function render(): void {
     <section class="welcome"><div><p class="eyebrow">FASTPAY DEMO ACCOUNT</p><h1>Good afternoon, ${demoUser.name}</h1><p class="muted">Your demo money space, all in one place.</p></div><div class="avatar">${demoUser.initials}</div></section>
     <section class="balance-card"><div class="balance-top"><span>Demo balance</span><span class="demo-tag">SAMPLE DATA</span></div><div class="balance">${money(demoBalance)}</div><p>Not real money · No bank account connected</p><div class="balance-actions"><button class="primary-button" data-action="send">${icon("arrow")} Send demo</button><button class="light-button" data-action="scan">${icon("scan")} Scan preview</button></div></section>
     <section class="section"><div class="section-heading"><h2>Quick actions</h2></div><div class="quick-grid"><button class="quick-action" data-action="send"><span class="quick-icon">${icon("arrow")}</span><strong>Send</strong><small>Simulate a transfer</small></button><button class="quick-action" data-action="scan"><span class="quick-icon">${icon("scan")}</span><strong>Scan</strong><small>QR demo preview</small></button><button class="quick-action" data-page="Activity"><span class="quick-icon">${icon("activity")}</span><strong>Activity</strong><small>View sample records</small></button><button class="quick-action" data-page="Rewards"><span class="quick-icon">${icon("gift")}</span><strong>Rewards</strong><small>Demo rewards</small></button></div></section>
-    <section class="section"><div class="section-heading"><h2>Recent activity</h2><button class="text-button" data-page="Activity">See all</button></div><div class="activity-list">${activity.slice(0,3).map(row).join("")}</div></section>`;
-  if (page === "Activity") content = `<section class="page-heading"><p class="eyebrow">YOUR RECORDS</p><h1>Activity</h1><p class="muted">All entries below are fictional demo transactions.</p></section><section class="panel"><div class="activity-list">${activity.map(row).join("")}</div></section>`;
+    <section class="section"><div class="section-heading"><h2>Recent activity</h2><button class="text-button" data-page="Activity">See all</button></div><div class="activity-list">${activityRows.slice(0,3).map(row).join("")}</div></section>`;
+  if (page === "Activity") content = `<section class="page-heading"><p class="eyebrow">YOUR RECORDS</p><h1>Activity</h1><p class="muted">All entries below are fictional demo transactions.</p></section><section class="panel"><div class="activity-list">${activityRows.map(row).join("")}</div></section>`;
   if (page === "Rewards") content = `<section class="page-heading"><p class="eyebrow">FASTPAY PERKS</p><h1>Rewards</h1><p class="muted">A preview of the rewards experience.</p></section><section class="reward-card"><p class="eyebrow">DEMO POINTS</p><h2>420 <small>points</small></h2><p>Sample points balance for interface preview.</p></section><section class="panel reward-line"><div><strong>Welcome reward</strong><p class="muted">Demo milestone</p></div><strong>+200 pts</strong></section><section class="panel reward-line"><div><strong>First scan preview</strong><p class="muted">Try the QR demonstration</p></div><strong>+50 pts</strong></section>`;
   if (page === "Profile") content = `<section class="page-heading"><p class="eyebrow">ACCOUNT</p><h1>Profile</h1><p class="muted">Demo profile and app preferences.</p></section><section class="panel profile-panel"><div class="avatar large">${demoUser.initials}</div><div><h2>${demoUser.name}</h2><p class="muted">${demoUser.handle}</p><span class="demo-tag">DEMO PROFILE</span></div></section><section class="panel settings-list"><div><strong>Security centre</strong><span>PIN and biometrics are not enabled in this prototype.</span></div><div><strong>Connected accounts</strong><span>No bank or payment accounts connected.</span></div><div><strong>Privacy</strong><span>Sample data only. No financial credentials requested.</span></div></section>`;
   root.innerHTML = `
-    <div class="app-shell"><aside class="sidebar"><a class="brand" href="#" data-page="Home"><span class="brand-mark">F</span><span>fastpay</span></a><p class="nav-label">MENU</p><nav>${nav("Home","home")}${nav("Activity","activity")}${nav("Rewards","gift")}${nav("Profile","user")}</nav><div class="sidebar-foot"><span class="status-dot"></span> Demo environment</div></aside>
+    <div class="app-shell"><aside class="sidebar"><a class="brand" href="#" data-page="Home"><span class="brand-mark">F</span><span>fastpay</span></a><p class="nav-label">MENU</p><nav>${nav("Home","home")}${nav("Activity","activity")}${nav("Rewards","gift")}${nav("Profile","user")}</nav><div class="sidebar-foot"><span class="status-dot"></span> ${apiStatus}</div></aside>
     <main class="main-area"><header class="topbar"><span>Personal</span><span class="topbar-right">${getModeLabel()} <span class="avatar small">D</span></span></header><div class="content">${content}</div><footer>FastPay prototype <span>·</span> No real payments are processed</footer></main></div>
     <div class="toast ${notice ? "visible" : ""}" role="status">${notice}</div>
     <dialog id="send-dialog"><form method="dialog" id="send-form"><div class="dialog-head"><div><p class="eyebrow">SAFE PREVIEW</p><h2>Send demo amount</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div><p class="muted">This only creates a temporary on-screen simulation. No money will move.</p><label for="amount">Amount (₹)</label><input id="amount" inputmode="decimal" value="${amount}" min="1" max="5000" /><label for="recipient">Demo recipient</label><select id="recipient"><option>Sample Contact</option><option>Demo Store</option><option>Test Account</option></select><button class="primary-button full" value="confirm">Simulate demo transfer</button></form></dialog>
@@ -57,15 +85,31 @@ function render(): void {
   }));
   root.querySelectorAll<HTMLElement>("[data-close]").forEach(el => el.addEventListener("click", () => (document.querySelector("#scan-dialog") as HTMLDialogElement).close()));
   const sendForm = document.querySelector<HTMLFormElement>("#send-form");
-  sendForm?.addEventListener("submit", event => {
+  sendForm?.addEventListener("submit", async event => {
     if ((event as SubmitEvent).submitter && ((event as SubmitEvent).submitter as HTMLButtonElement).value === "confirm") {
       event.preventDefault();
       const value = Number((document.querySelector("#amount") as HTMLInputElement).value);
+      const recipient = (document.querySelector("#recipient") as HTMLSelectElement).value;
       if (!Number.isFinite(value) || value <= 0 || value > 5000) { notice = "Enter a demo amount between ₹1 and ₹5,000."; render(); return; }
+      const submit = (event as SubmitEvent).submitter as HTMLButtonElement;
+      submit.disabled = true;
+      submit.textContent = "Processing simulation…";
+      try {
+        const response = await fetch(`${apiBase}/api/v1/demo/transfer`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount: value, recipient })
+        });
+        const result = await response.json() as { mode: string; processed: boolean; message: string };
+        if (!response.ok || result.mode !== "simulation" || result.processed !== false) throw new Error("Invalid demo response");
+        notice = `API confirmed: ${money(value)} simulated. No money was sent.`;
+      } catch {
+        notice = `Local preview only: ${money(value)} simulated. Demo API unavailable; no money was sent.`;
+      }
       (document.querySelector("#send-dialog") as HTMLDialogElement).close();
-      notice = `Demo only: ${money(value)} simulated. No money was sent.`;
       render();
     }
   });
 }
 render();
+void loadDemoData();
