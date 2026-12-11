@@ -38,6 +38,7 @@ public final class ApiServer {
 
     private static boolean handleOptions(HttpExchange exchange) throws IOException {
         if (!"OPTIONS".equals(exchange.getRequestMethod())) return false;
+        exchange.getResponseHeaders().set("Access-Control-Allow-Origin", "*");
         exchange.getResponseHeaders().set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
         exchange.getResponseHeaders().set("Access-Control-Allow-Headers", "Content-Type");
         exchange.sendResponseHeaders(204, -1);
