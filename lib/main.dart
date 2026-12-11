@@ -102,7 +102,7 @@ class _FastPayShellState extends State<FastPayShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(onSend: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendMoneyPage())), onScan: () => _showDemo(context, 'Scan & Pay', 'Camera and real QR payment processing will be connected only after a secure payment-provider integration.'), onRewards: () => setState(() => tab = 2)),
+      HomePage(onSend: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendMoneyPage())), onScan: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPreviewPage())), onRewards: () => setState(() => tab = 2)),
       const ActivityPage(),
       const RewardsPage(),
       const MoneyLabPage(),
@@ -134,6 +134,147 @@ void _showDemo(BuildContext context, String title, String message) {
       SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Got it'))),
     ]),
   ));
+}
+
+
+class ScanPreviewPage extends StatefulWidget {
+  const ScanPreviewPage({super.key});
+  @override
+  State<ScanPreviewPage> createState() => _ScanPreviewPageState();
+}
+
+class _ScanPreviewPageState extends State<ScanPreviewPage> {
+  bool scanned = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Scan QR')),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
+        child: Column(
+          children: [
+            const SizedBox(height: 14),
+            Text('Scan a QR code', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            Text('This preview does not read real payment codes or initiate transfers.', textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
+            const SizedBox(height: 30),
+            Expanded(
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 290, maxHeight: 290),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: cs.primary, width: 2),
+                      borderRadius: BorderRadius.circular(24),
+                      color: cs.surface,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Icon(Icons.qr_code_2_rounded, size: 170, color: cs.onSurface.withValues(alpha: .78)),
+                        if (!scanned)
+                          Positioned(
+                            bottom: 20,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(20)),
+                              child: Text('DEMO SCANNER', style: TextStyle(color: cs.primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (scanned)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: .55), borderRadius: BorderRadius.circular(16)),
+                child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Sample code detected', style: TextStyle(fontWeight: FontWeight.w800)),
+                  SizedBox(height: 5),
+                  Text('FASTPAY-DEMO-QR-ONLY'),
+                  SizedBox(height: 5),
+                  Text('No recipient or payment details were read.', style: TextStyle(fontSize: 12)),
+                ]),
+              ),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton(
+                onPressed: () => setState(() => scanned = !scanned),
+                child: Text(scanned ? 'Reset preview' : 'Simulate demo scan'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text('Camera access is not enabled in this build.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SecurityCentrePage extends StatelessWidget {
+  const SecurityCentrePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Security centre')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: .55), borderRadius: BorderRadius.circular(20)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.shield_outlined, color: cs.primary, size: 32),
+              const SizedBox(height: 12),
+              const Text('Your safety matters', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              Text('FastPay is currently a UI prototype. These controls are a roadmap, not active security features.', style: TextStyle(color: cs.onSurfaceVariant, height: 1.4)),
+            ]),
+          ),
+          const SizedBox(height: 22),
+          const Text('APP PROTECTION', style: TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: Colors.grey)),
+          const SizedBox(height: 8),
+          Card(elevation: 0, child: Column(children: [
+            ListTile(
+              leading: const _ProfileIcon(icon: Icons.lock_outline_rounded),
+              title: const Text('App PIN', style: TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: const Text('Not configured in this preview'),
+              trailing: const Text('Planned', style: TextStyle(fontSize: 11, color: Colors.grey)),
+            ),
+            const Divider(height: 1, indent: 62),
+            ListTile(
+              leading: const _ProfileIcon(icon: Icons.fingerprint_rounded),
+              title: const Text('Fingerprint / biometrics', style: TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: const Text('Device biometric support is not connected'),
+              trailing: const Text('Planned', style: TextStyle(fontSize: 11, color: Colors.grey)),
+            ),
+          ])),
+          const SizedBox(height: 20),
+          const Text('PAYMENT SAFETY', style: TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800, color: Colors.grey)),
+          const SizedBox(height: 8),
+          Card(elevation: 0, child: const Column(children: [
+            ListTile(leading: _ProfileIcon(icon: Icons.password_rounded), title: Text('Never share OTPs or PINs'), subtitle: Text('FastPay preview will never ask you to enter bank secrets.')),
+            Divider(height: 1, indent: 62),
+            ListTile(leading: _ProfileIcon(icon: Icons.verified_user_outlined), title: Text('Verify before confirming'), subtitle: Text('Always review recipient and amount in a trusted payment app.')),
+          ])),
+          const SizedBox(height: 16),
+          Text('No PIN, password, OTP, card security code or bank login is collected or stored by this prototype.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant, height: 1.45)),
+        ],
+      ),
+    );
+  }
 }
 
 class HomePage extends StatelessWidget {
@@ -698,7 +839,7 @@ class ProfilePage extends StatelessWidget {
         const SizedBox(height: 20),
         const _ProfileSectionLabel('ACCOUNT & SUPPORT'),
         Card(elevation: 0, child: Column(children: [
-          _ProfileMenuTile(icon: Icons.shield_outlined, title: 'Security centre', subtitle: 'Learn how FastPay protects information', onTap: () => _showDemo(context, 'Security centre', 'This prototype does not store bank credentials or process payments. Account security features are not active yet.')),
+          _ProfileMenuTile(icon: Icons.shield_outlined, title: 'Security centre', subtitle: 'App lock, biometrics and safety', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityCentrePage()))),
           const Divider(height: 1, indent: 62),
           _ProfileMenuTile(icon: Icons.help_outline_rounded, title: 'Help & support', subtitle: 'FAQs and assistance', onTap: () => _showDemo(context, 'Help & support', 'Support channels will be added before public release.')),
           const Divider(height: 1, indent: 62),
