@@ -15,7 +15,8 @@ let activityRows: Activity[] = localActivity;
 let demoBalance = localBalance;
 let demoUser = localUser;
 let apiStatus = "Connecting to demo API…";
-const apiBase = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\\/$/, "");
+const apiBaseValue = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+const apiBase = apiBaseValue.endsWith("/") ? apiBaseValue.slice(0, -1) : apiBaseValue;
 
 async function loadDemoData(): Promise<void> {
   try {
