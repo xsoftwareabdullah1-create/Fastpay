@@ -531,7 +531,7 @@ class _ActivityPageState extends State<ActivityPage> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(18)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('DEMO SUMMARY · THIS MONTH', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.bold)),
+            Text('DEMO SUMMARY · THIS MONTH', style: TextStyle(color: cs.onPrimary.withValues(alpha: .8), fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.bold)),
             const SizedBox(height: 18),
             Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
@@ -600,10 +600,9 @@ class RewardsPage extends StatelessWidget {
           child: Stack(children: [
             
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(30)), child: const Text('FASTPAY PERKS', style: TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.bold))),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(30)), child: Text('FASTPAY OFFERS', style: TextStyle(color: cs.primary, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.bold))),
               const SizedBox(height: 22),
-              const Text('Little joys.
-Lovely surprises.', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.1, fontWeight: FontWeight.w900)),
+              Text('Offers for everyday life', style: TextStyle(color: cs.onSurface, fontSize: 25, height: 1.1, fontWeight: FontWeight.w800)),
               const SizedBox(height: 9),
               Text('Explore sample offers and promotions.', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
               const SizedBox(height: 18),
