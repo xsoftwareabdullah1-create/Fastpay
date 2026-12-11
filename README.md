@@ -25,3 +25,9 @@ This is **not yet a production payment app**. It has no real authentication, bac
 See [Security and release plan](docs/SECURITY_AND_RELEASE.md) for the security baseline and remaining release gates.
 
 Never collect or store UPI PINs, card PINs, CVV, OTPs or banking passwords. Real payment authorization must use an authorized provider's approved flow, with server-side verification and appropriate legal/compliance review. Provider account eligibility requirements must not be bypassed.
+
+## Multi-language roadmap
+
+FastPay's target architecture assigns Dart/Flutter to the shared mobile UI; Kotlin and Java to Android adapters; Swift and Objective-C to iOS adapters; JavaScript and TypeScript to the web client; Java and Go to backend services; C++ to optional native utilities; Python to offline data/ML experiments; and SQL to versioned relational migrations.
+
+These modules are being introduced in stages. The additional languages are not yet all integrated or buildable. See [Multi-language architecture](docs/MULTI_LANGUAGE_ARCHITECTURE.md) for ownership, repository layout, integration rules and delivery sequence.
