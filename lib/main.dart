@@ -413,19 +413,74 @@ class SendMoneyPage extends StatefulWidget {
 }
 class _SendMoneyPageState extends State<SendMoneyPage> {
   final search = TextEditingController();
-  final people = ['Aarav Sharma', 'Anaya Verma', 'Rohan Mehta', 'Sara Khan', 'Kabir Singh', 'Ishita Patel'];
+  final people = const [
+    ('Aarav Sharma', 'Recent contact', Color(0xFF5378CE)),
+    ('Anaya Verma', 'Recent contact', Color(0xFFE38C72)),
+    ('Rohan Mehta', 'Recent contact', Color(0xFF27A58C)),
+    ('Sara Khan', 'Recent contact', Color(0xFFB16BD2)),
+    ('Kabir Singh', 'Recent contact', Color(0xFFD5A13D)),
+    ('Ishita Patel', 'Recent contact', Color(0xFF568EAA)),
+  ];
   @override
   void dispose() { search.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) {
-    final filtered = people.where((p) => p.toLowerCase().contains(search.text.toLowerCase())).toList();
-    return Scaffold(appBar: AppBar(title: const Text('Send money'), leading: const BackButton()), body: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Who are you paying?', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-      const SizedBox(height: 8), const Text('Choose a contact to preview the transfer flow.'),
-      const SizedBox(height: 20), TextField(controller: search, onChanged: (_) => setState(() {}), decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: 'Search name or phone', filled: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none))),
-      const SizedBox(height: 18), Expanded(child: ListView(children: filtered.map((p) => ListTile(contentPadding: const EdgeInsets.symmetric(vertical: 5), leading: CircleAvatar(child: Text(p[0])), title: Text(p, style: const TextStyle(fontWeight: FontWeight.w600)), subtitle: const Text('Demo contact'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AmountPage(name: p)))).toList())),
-      Container(padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: .45), borderRadius: BorderRadius.circular(14)), child: const Text('Demo only: no money will be sent and no contact data is accessed.', style: TextStyle(fontSize: 12))),
-    ])));
+    final cs = Theme.of(context).colorScheme;
+    final filtered = people.where((p) => p.$1.toLowerCase().contains(search.text.toLowerCase())).toList();
+    return Scaffold(
+      appBar: AppBar(title: const Text('New payment'), leading: const BackButton(), actions: [
+        IconButton(onPressed: () => _showDemo(context, 'Payment options', 'Only the contact-selection preview is available. No payment method is connected.'), icon: const Icon(Icons.more_horiz_rounded)),
+      ]),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF174EA6), Color(0xFF3478D4)]), borderRadius: BorderRadius.circular(23)),
+          child: const Row(children: [
+            Icon(Icons.send_rounded, color: Colors.white, size: 31),
+            SizedBox(width: 14),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Send with confidence', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+              SizedBox(height: 4),
+              Text('Choose a sample contact to preview the flow.', style: TextStyle(color: Colors.white70, fontSize: 11)),
+            ])),
+          ]),
+        ),
+        const SizedBox(height: 22),
+        Text('Find a person', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 11),
+        TextField(
+          controller: search, onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search_rounded), hintText: 'Search name',
+            filled: true, fillColor: cs.surfaceContainerHighest.withValues(alpha: .55),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide.none),
+          ),
+        ),
+        const SizedBox(height: 21),
+        Row(children: [
+          Text('Recent people', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          const Spacer(), Text('${filtered.length} contacts', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11)),
+        ]),
+        const SizedBox(height: 8),
+        if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('No matching sample contacts.', textAlign: TextAlign.center)),
+        ...filtered.map((p) => Card(
+          elevation: 0, margin: const EdgeInsets.only(bottom: 8),
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+            leading: CircleAvatar(radius: 24, backgroundColor: p.$3.withValues(alpha: .16), child: Text(p.$1[0], style: TextStyle(color: p.$3, fontWeight: FontWeight.w800))),
+            title: Text(p.$1, style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(p.$2, style: const TextStyle(fontSize: 11)),
+            trailing: Icon(Icons.arrow_forward_ios_rounded, size: 15, color: cs.primary),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AmountPage(name: p.$1))),
+          ),
+        )),
+        const SizedBox(height: 12),
+        Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: cs.errorContainer.withValues(alpha: .45), borderRadius: BorderRadius.circular(16)), child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.info_outline_rounded, size: 18), SizedBox(width: 9),
+          Expanded(child: Text('Demo only: these are fictional contacts. FastPay does not read your contacts or send money.', style: TextStyle(fontSize: 11, height: 1.4))),
+        ])),
+      ]),
+    );
   }
 }
 
