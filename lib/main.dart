@@ -152,11 +152,7 @@ class HomePage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF174EA6), Color(0xFF3478D4), Color(0xFF72A9EA)],
-                ),
+                color: const Color(0xFF245FE0),
                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
               ),
               child: SafeArea(
@@ -360,8 +356,8 @@ class BalanceCard extends StatelessWidget {
   const BalanceCard({super.key});
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(tween: Tween(begin: .94, end: 1), duration: const Duration(milliseconds: 700), curve: Curves.easeOutBack, builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
-    child: Container(width: double.infinity, padding: const EdgeInsets.all(23), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF776CF4), Color(0xFF5144C9), Color(0xFF30277F)]), borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: const Color(0xFF5144C9).withValues(alpha: .24), blurRadius: 25, offset: const Offset(0, 13))]), child: Stack(children: [
-      Positioned(right: -30, top: -45, child: Container(width: 150, height: 150, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: .10), width: 25)))),
+    child: Container(width: double.infinity, padding: const EdgeInsets.all(23), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(20)), child: Stack(children: [
+      
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [Text('WALLET BALANCE', style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.bold)), const Spacer(), const Icon(Icons.more_horiz, color: Colors.white)]),
         const SizedBox(height: 12), const Text('₹ 24,580.00', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -.8)),
@@ -434,7 +430,7 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
         Container(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF174EA6), Color(0xFF3478D4)]), borderRadius: BorderRadius.circular(23)),
+          decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(18)),
           child: const Row(children: [
             Icon(Icons.send_rounded, color: Colors.white, size: 31),
             SizedBox(width: 14),
@@ -533,7 +529,7 @@ class _ActivityPageState extends State<ActivityPage> {
         const SizedBox(height: 18),
         Container(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF174EA6), Color(0xFF397BD1)]), borderRadius: BorderRadius.circular(24)),
+          decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(18)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('DEMO SUMMARY · THIS MONTH', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.bold)),
             const SizedBox(height: 18),
@@ -777,7 +773,7 @@ class _MoneyLabPageState extends State<MoneyLabPage> {
             borderRadius: BorderRadius.circular(26),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [Icon(Icons.insights_outlined, color: cs.primary), const SizedBox(width: 8), Text('FASTPAY ORIGINAL', style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.bold))]),
+            Row(children: [Icon(Icons.insights_outlined, color: cs.primary), const SizedBox(width: 8), Text('FASTPAY MONEY LAB', style: TextStyle(color: cs.primary, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.bold))]),
             const SizedBox(height: 18),
             Text('Build smarter money habits', style: TextStyle(color: cs.onSurface, fontSize: 25, height: 1.12, fontWeight: FontWeight.w800)),
             const SizedBox(height: 10),
