@@ -1,20 +1,37 @@
 # FastPay
 
-A Flutter + Dart mobile payments **UI prototype** with a premium fintech interface.
+FastPay is a Flutter + Dart fintech app concept with its own identity: **payments UI plus a friendly Money Lab for everyday money skills**.
 
-## Included
-- Animated dashboard and balance card
-- Send-money contact picker and amount confirmation (demo only)
-- Scan & pay placeholder, QR screen, rewards and transaction activity
-- Profile/settings, light/dark theme
-- Language selector with English, हिन्दी, اردو, বাংলা, தமிழ், తెలుగు, मराठी, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, Español, Français, العربية, 中文 and 日本語 labels
-- Responsive Material 3 UI
+## Product identity
 
-## Run
+FastPay should not be a visual clone of another wallet. Its signature experience is **Money Lab**: short, positive challenges that help people practise planning, comparing prices, setting a practice budget and building thoughtful money habits.
+
+## Current app experience
+
+- Material 3 dashboard with animated demo wallet card
+- Send-money flow preview with sample contacts (no transfer occurs)
+- Activity timeline and sample transactions
+- Rewards showcase
+- **Money Lab**: adjustable practice budget and interactive money-skills missions
+- Light and dark themes
+- Language selection UI (translation and right-to-left support are not complete yet)
+
+## Run locally
+
 ```bash
 flutter pub get
 flutter run
 ```
 
-## Important
-This repository currently implements a **non-functional payment prototype**. It does not move money, connect to UPI/banks/cards, store financial credentials, or generate real payment QR codes. Real payment processing requires an authorized payment provider, server-side verification, security review, applicable regulatory approvals and age-appropriate account arrangements. Never enter real banking credentials into this demo.
+## Important release status
+
+This repository is currently a **UI/product prototype**, not a payment service. All balances, contacts, transactions and amounts are sample data. It does not process payments, connect to UPI, banks or cards, access contacts, or create real payment QR codes.
+
+Before a public Play Store release, the project still needs:
+- Real localization with translated strings, plural rules and RTL layouts
+- Persistent storage, privacy controls and secure authentication
+- Accessibility, small-screen and low-end-device testing
+- Automated tests and a successful Android release build
+- A properly authorized payment-provider integration and required legal/compliance review before any real-money feature is enabled
+
+Never collect or store UPI PINs, card PINs, passwords or banking credentials in the app. Payment authorization must be handled by the authorized provider's approved flow.
