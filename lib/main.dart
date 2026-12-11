@@ -448,35 +448,154 @@ class _AmountPageState extends State<AmountPage> {
   ])));
 }
 
-class ActivityPage extends StatelessWidget {
+class ActivityPage extends StatefulWidget {
   const ActivityPage({super.key});
   @override
-  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Activity'), actions: [IconButton(onPressed: () => _showDemo(context, 'Filters', 'Transaction filters will be available in a future version.'), icon: const Icon(Icons.tune_rounded))]), body: ListView(padding: const EdgeInsets.all(20), children: [
-    Text('Your transactions', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)), const SizedBox(height: 6), const Text('A sample history to preview the interface.'), const SizedBox(height: 18),
-    const Text('TODAY', style: TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.bold, color: Colors.grey)),
-    const TransactionRow(name: 'Coffee House', detail: '10:42 AM · Food & drinks', amount: '- ₹180', icon: Icons.coffee_rounded, color: Color(0xFFE8A15B)),
-    const Divider(), const Text('YESTERDAY', style: TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.bold, color: Colors.grey)),
-    const TransactionRow(name: 'Aarav Sharma', detail: '6:18 PM · Received', amount: '+ ₹500', icon: Icons.person_rounded, color: Color(0xFF6C80D9), incoming: true),
-    const TransactionRow(name: 'Metro Recharge', detail: '9:05 AM · Travel', amount: '- ₹120', icon: Icons.train_rounded, color: Color(0xFF46A994)),
-    const TransactionRow(name: 'Movie tickets', detail: '8:30 AM · Entertainment', amount: '- ₹420', icon: Icons.movie_rounded, color: Color(0xFFB16BD2)),
-  ]));
+  State<ActivityPage> createState() => _ActivityPageState();
+}
+class _ActivityPageState extends State<ActivityPage> {
+  String filter = 'All';
+  final filters = const ['All', 'Sent', 'Received'];
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final items = [
+      ('Coffee House', 'Today · 10:42 AM · Food & drinks', '- ₹180', Icons.coffee_rounded, const Color(0xFFE8A15B), false),
+      ('Aarav Sharma', 'Yesterday · 6:18 PM · Received', '+ ₹500', Icons.person_rounded, const Color(0xFF6C80D9), true),
+      ('Metro Recharge', 'Yesterday · 9:05 AM · Travel', '- ₹120', Icons.train_rounded, const Color(0xFF46A994), false),
+      ('Movie tickets', '10 Dec · 8:30 AM · Entertainment', '- ₹420', Icons.movie_rounded, const Color(0xFFB16BD2), false),
+      ('Anaya Verma', '09 Dec · 4:15 PM · Received', '+ ₹250', Icons.person_rounded, const Color(0xFF27A58C), true),
+    ];
+    final visible = items.where((x) => filter == 'All' || (filter == 'Received' ? x.$6 : !x.$6)).toList();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Activity'), actions: [
+        IconButton(tooltip: 'Activity information', onPressed: () => _showDemo(context, 'Demo activity', 'These sample entries are illustrative only. FastPay has not accessed a bank account.'), icon: const Icon(Icons.info_outline_rounded)),
+      ]),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+        Text('Your money, at a glance', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 6),
+        const Text('A clear view of your sample activity.', style: TextStyle(color: Colors.grey)),
+        const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF174EA6), Color(0xFF397BD1)]), borderRadius: BorderRadius.circular(24)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('DEMO SUMMARY · THIS MONTH', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 18),
+            Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+                Text('Money sent', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                SizedBox(height: 5), Text('₹720', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
+              ])),
+              Container(width: 1, height: 48, color: Colors.white24),
+              const SizedBox(width: 18),
+              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Money received', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                SizedBox(height: 5), Text('₹750', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w800)),
+              ])),
+            ]),
+            const SizedBox(height: 16),
+            const Text('Illustrative totals · Not linked to a bank account', style: TextStyle(color: Colors.white70, fontSize: 10)),
+          ]),
+        ),
+        const SizedBox(height: 22),
+        Row(children: [
+          Text('Transactions', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          const Spacer(),
+          Icon(Icons.search_rounded, color: cs.primary),
+        ]),
+        const SizedBox(height: 12),
+        SegmentedButton<String>(
+          segments: filters.map((v) => ButtonSegment<String>(value: v, label: Text(v))).toList(),
+          selected: {filter},
+          onSelectionChanged: (v) => setState(() => filter = v.first),
+          showSelectedIcon: false,
+        ),
+        const SizedBox(height: 16),
+        if (visible.isEmpty) const Padding(padding: EdgeInsets.all(28), child: Text('No sample transactions in this filter.', textAlign: TextAlign.center)),
+        ...visible.map((x) => Card(
+          elevation: 0, margin: const EdgeInsets.only(bottom: 9),
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+            leading: Container(width: 46, height: 46, decoration: BoxDecoration(color: x.$5.withValues(alpha: .13), borderRadius: BorderRadius.circular(15)), child: Icon(x.$4, color: x.$5)),
+            title: Text(x.$1, style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(x.$2, style: const TextStyle(fontSize: 11)),
+            trailing: Text(x.$3, style: TextStyle(fontWeight: FontWeight.w800, color: x.$6 ? const Color(0xFF159B70) : null)),
+          ),
+        )),
+        const SizedBox(height: 10),
+        const Center(child: Text('FastPay preview · Sample activity only', style: TextStyle(color: Colors.grey, fontSize: 11))),
+      ]),
+    );
+  }
 }
 
 class RewardsPage extends StatelessWidget {
   const RewardsPage({super.key});
   @override
-  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Rewards')), body: ListView(padding: const EdgeInsets.all(20), children: [
-    Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF6458E8), Color(0xFF30277F)]), borderRadius: BorderRadius.circular(26)), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 40), SizedBox(height: 18), Text('Your reward zone', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)), SizedBox(height: 6), Text('Discover offers and celebrate every little win.', style: TextStyle(color: Colors.white70))])),
-    const SizedBox(height: 22), const _RewardTile(icon: Icons.local_cafe_rounded, title: 'Coffee treat', subtitle: 'Sample offer · 10% off', tag: 'DEMO'),
-    const _RewardTile(icon: Icons.shopping_bag_rounded, title: 'Shopping days', subtitle: 'Sample offer · Extra savings', tag: 'NEW'),
-    const _RewardTile(icon: Icons.movie_rounded, title: 'Movie time', subtitle: 'Sample offer · Weekend special', tag: 'HOT'),
-  ]));
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Rewards'), actions: [
+        IconButton(onPressed: () => _showDemo(context, 'Rewards', 'Offers are sample illustrations. No reward can currently be redeemed.'), icon: const Icon(Icons.info_outline_rounded)),
+      ]),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+        Container(
+          padding: const EdgeInsets.all(23),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34227C), Color(0xFF6958D9), Color(0xFF9A83EA)]),
+            borderRadius: BorderRadius.circular(27),
+          ),
+          child: Stack(children: [
+            const Positioned(right: 0, top: 0, child: Icon(Icons.auto_awesome_rounded, color: Color(0x66FFFFFF), size: 86)),
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(30)), child: const Text('FASTPAY PERKS', style: TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.bold))),
+              const SizedBox(height: 22),
+              const Text('Little joys.
+Lovely surprises.', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.1, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 9),
+              const Text('Discover sample offers picked for your everyday.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              const SizedBox(height: 18),
+              OutlinedButton.icon(onPressed: () => _showDemo(context, 'Coming soon', 'Reward redemption will be added after a verified rewards service is available.'), icon: const Icon(Icons.explore_outlined, size: 17), label: const Text('Explore offers'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70))),
+            ]),
+          ]),
+        ),
+        const SizedBox(height: 25),
+        Row(children: [
+          Text('Made for your day', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          const Spacer(), Text('3 offers', style: TextStyle(color: cs.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+        ]),
+        const SizedBox(height: 12),
+        _OfferCard(icon: Icons.local_cafe_rounded, color: const Color(0xFFE6A35D), category: 'FOOD & DRINKS', title: 'A coffee break', subtitle: 'Sample offer · Save on your next cup', tag: 'DEMO'),
+        _OfferCard(icon: Icons.shopping_bag_rounded, color: const Color(0xFF6A83D8), category: 'SHOPPING', title: 'Everyday finds', subtitle: 'Sample offer · Extra shopping savings', tag: 'NEW'),
+        _OfferCard(icon: Icons.movie_rounded, color: const Color(0xFFB16BD2), category: 'ENTERTAINMENT', title: 'Movie moments', subtitle: 'Sample offer · Weekend special', tag: 'DEMO'),
+        const SizedBox(height: 13),
+        Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withValues(alpha: .6), borderRadius: BorderRadius.circular(18)), child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.info_outline_rounded, size: 19), SizedBox(width: 10),
+          Expanded(child: Text('Offers shown here are mock examples. No coupon, cashback or financial reward is being issued.', style: TextStyle(fontSize: 11, height: 1.4))),
+        ])),
+      ]),
+    );
+  }
 }
-class _RewardTile extends StatelessWidget {
-  final IconData icon; final String title, subtitle, tag;
-  const _RewardTile({required this.icon, required this.title, required this.subtitle, required this.tag});
+class _OfferCard extends StatelessWidget {
+  final IconData icon; final Color color; final String category, title, subtitle, tag;
+  const _OfferCard({required this.icon, required this.color, required this.category, required this.title, required this.subtitle, required this.tag});
   @override
-  Widget build(BuildContext context) => Card(elevation: 0, margin: const EdgeInsets.only(bottom: 12), child: ListTile(contentPadding: const EdgeInsets.all(10), leading: CircleAvatar(radius: 25, child: Icon(icon)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text(subtitle), trailing: Text(tag, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, fontSize: 10))));
+  Widget build(BuildContext context) => Card(
+    elevation: 0, margin: const EdgeInsets.only(bottom: 11),
+    child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [
+      Container(width: 54, height: 54, decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(17)), child: Icon(icon, color: color, size: 26)),
+      const SizedBox(width: 13),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(category, style: TextStyle(color: color, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4), Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+        const SizedBox(height: 3), Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+      ])),
+      const SizedBox(width: 6),
+      Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5), decoration: BoxDecoration(color: Theme.of(context).colorScheme.secondaryContainer, borderRadius: BorderRadius.circular(20)), child: Text(tag, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800))),
+    ])),
+  );
 }
 
 class ProfilePage extends StatelessWidget {
@@ -484,18 +603,93 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key, required this.onTheme, required this.onLanguage, required this.language, required this.dark});
   static const languages = ['English', 'हिन्दी', 'اردو', 'বাংলা', 'தமிழ்', 'తెలుగు', 'मराठी', 'ગુજરાતી', 'ಕನ್ನಡ', 'മലയാളം', 'ਪੰਜਾਬੀ', 'Español', 'Français', 'العربية', '中文', '日本語'];
   @override
-  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Profile & settings')), body: ListView(padding: const EdgeInsets.all(20), children: [
-    const SizedBox(height: 12), const Center(child: CircleAvatar(radius: 42, child: Icon(Icons.person_rounded, size: 42))), const SizedBox(height: 12),
-    const Center(child: Text('FastPay User', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))), const Center(child: Text('Demo profile', style: TextStyle(color: Colors.grey))),
-    const SizedBox(height: 28), const Text('PREFERENCES', style: TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.bold, color: Colors.grey)),
-    SwitchListTile(contentPadding: EdgeInsets.zero, secondary: const Icon(Icons.dark_mode_outlined), title: const Text('Dark theme'), value: dark, onChanged: (_) => onTheme()),
-    ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.language_rounded), title: const Text('App language'), subtitle: Text(language), trailing: const Icon(Icons.chevron_right), onTap: () => showModalBottomSheet(context: context, showDragHandle: true, builder: (ctx) => ListView(shrinkWrap: true, children: languages.map((l) => ListTile(title: Text(l), trailing: l == language ? const Icon(Icons.check) : null, onTap: () { onLanguage(l); Navigator.pop(ctx); })).toList()))),
-    const Divider(height: 30), const Text('APP', style: TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.bold, color: Colors.grey)),
-    ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.security_rounded), title: const Text('Security centre'), onTap: () => _showDemo(context, 'Security centre', 'Security features are not active in this prototype.')),
-    ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.help_outline_rounded), title: const Text('Help & support'), onTap: () => _showDemo(context, 'Help & support', 'Support information will be added here.')),
-    ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.info_outline_rounded), title: const Text('About FastPay'), subtitle: const Text('Version 1.0.0 · UI prototype')),
-    const SizedBox(height: 18), const Text('FastPay is a demo interface. It does not provide financial services or process payments.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey)),
-  ]));
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profile')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 30), children: [
+        Container(
+          padding: const EdgeInsets.all(21),
+          decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: .55), borderRadius: BorderRadius.circular(25)),
+          child: Column(children: [
+            Stack(alignment: Alignment.bottomRight, children: [
+              CircleAvatar(radius: 39, backgroundColor: cs.primary, child: const Icon(Icons.person_rounded, color: Colors.white, size: 42)),
+              Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(color: cs.surface, shape: BoxShape.circle), child: Icon(Icons.edit_rounded, size: 15, color: cs.primary)),
+            ]),
+            const SizedBox(height: 12),
+            Text('FastPay User', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text('Your demo profile', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            const SizedBox(height: 14),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: cs.surface.withValues(alpha: .75), borderRadius: BorderRadius.circular(30)), child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.verified_user_outlined, size: 15), SizedBox(width: 6), Text('Prototype account', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700))])),
+          ]),
+        ),
+        const SizedBox(height: 24),
+        const _ProfileSectionLabel('PREFERENCES'),
+        Card(elevation: 0, child: Column(children: [
+          SwitchListTile(
+            secondary: const _ProfileIcon(icon: Icons.dark_mode_outlined),
+            title: const Text('Dark appearance', style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(dark ? 'Dark theme is on' : 'Light theme is on', style: const TextStyle(fontSize: 11)),
+            value: dark, onChanged: (_) => onTheme(),
+          ),
+          const Divider(height: 1, indent: 62),
+          ListTile(
+            leading: const _ProfileIcon(icon: Icons.language_rounded),
+            title: const Text('App language', style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(language, style: const TextStyle(fontSize: 11)),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => showModalBottomSheet(context: context, showDragHandle: true, builder: (ctx) => SafeArea(child: ListView(shrinkWrap: true, children: [
+              const Padding(padding: EdgeInsets.fromLTRB(20, 8, 20, 12), child: Text('Choose language', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+              ...languages.map((l) => ListTile(title: Text(l), trailing: l == language ? Icon(Icons.check_circle_rounded, color: cs.primary) : null, onTap: () { onLanguage(l); Navigator.pop(ctx); })),
+            ]))),
+          ),
+        ])),
+        const SizedBox(height: 20),
+        const _ProfileSectionLabel('ACCOUNT & SUPPORT'),
+        Card(elevation: 0, child: Column(children: [
+          _ProfileMenuTile(icon: Icons.shield_outlined, title: 'Security centre', subtitle: 'Learn how FastPay protects information', onTap: () => _showDemo(context, 'Security centre', 'This prototype does not store bank credentials or process payments. Account security features are not active yet.')),
+          const Divider(height: 1, indent: 62),
+          _ProfileMenuTile(icon: Icons.help_outline_rounded, title: 'Help & support', subtitle: 'FAQs and assistance', onTap: () => _showDemo(context, 'Help & support', 'Support channels will be added before public release.')),
+          const Divider(height: 1, indent: 62),
+          _ProfileMenuTile(icon: Icons.privacy_tip_outlined, title: 'Privacy', subtitle: 'Data and privacy information', onTap: () => _showDemo(context, 'Privacy', 'FastPay is currently a local UI prototype and has no connected financial account.')),
+        ])),
+        const SizedBox(height: 20),
+        const _ProfileSectionLabel('ABOUT'),
+        Card(elevation: 0, child: const ListTile(
+          leading: _ProfileIcon(icon: Icons.bolt_rounded),
+          title: Text('FastPay', style: TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text('Version 1.1.0 · UI prototype'),
+          trailing: Icon(Icons.chevron_right_rounded),
+        )),
+        const SizedBox(height: 18),
+        const Text('FastPay preview', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 5),
+        const Text('No real payments, bank connections or financial services are active in this app.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey, height: 1.4)),
+      ]),
+    );
+  }
+}
+class _ProfileSectionLabel extends StatelessWidget {
+  final String label;
+  const _ProfileSectionLabel(this.label);
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(left: 4, bottom: 9), child: Text(label, style: const TextStyle(fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w800, color: Colors.grey)));
+}
+class _ProfileIcon extends StatelessWidget {
+  final IconData icon;
+  const _ProfileIcon({required this.icon});
+  @override
+  Widget build(BuildContext context) => Container(width: 38, height: 38, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: .7), borderRadius: BorderRadius.circular(13)), child: Icon(icon, size: 19, color: Theme.of(context).colorScheme.primary));
+}
+class _ProfileMenuTile extends StatelessWidget {
+  final IconData icon; final String title, subtitle; final VoidCallback onTap;
+  const _ProfileMenuTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: _ProfileIcon(icon: icon), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+    subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)), trailing: const Icon(Icons.chevron_right_rounded), onTap: onTap,
+  );
 }
 
 /// FastPay's signature feature: a playful, local-only money skills studio.
