@@ -1,37 +1,27 @@
 # FastPay
 
-FastPay is a Flutter + Dart fintech app concept with its own identity: **payments UI plus a friendly Money Lab for everyday money skills**.
+FastPay is a Flutter + Dart fintech app concept with a distinct Money Lab experience for everyday money skills.
 
-## Product identity
+## Current features
+- Material 3 dashboard, animated demo wallet card, sample activity and rewards
+- Send-money flow preview only; no transfer is executed
+- Money Lab with practice budget and interactive learning missions
+- Light/dark theme preference persisted locally
+- Selected language preference persisted locally
+- Locale selection and RTL text direction for Urdu and Arabic
 
-FastPay should not be a visual clone of another wallet. Its signature experience is **Money Lab**: short, positive challenges that help people practise planning, comparing prices, setting a practice budget and building thoughtful money habits.
+## Localization status
+The locale foundation is in place, but visible app strings are not yet fully translated. Number/date formatting, plural rules, translated accessibility labels, font fallback and RTL layout review remain release blockers.
 
-## Current app experience
-
-- Material 3 dashboard with animated demo wallet card
-- Send-money flow preview with sample contacts (no transfer occurs)
-- Activity timeline and sample transactions
-- Rewards showcase
-- **Money Lab**: adjustable practice budget and interactive money-skills missions
-- Light and dark themes
-- Language selection UI (translation and right-to-left support are not complete yet)
-
-## Run locally
-
+## Run
 ```bash
 flutter pub get
 flutter run
 ```
 
-## Important release status
+## Security and release status
+This is **not yet a production payment app**. It has no real authentication, backend, transaction database, payment provider integration or completed Android platform project in the repository. Do not use it to store credentials or real financial information.
 
-This repository is currently a **UI/product prototype**, not a payment service. All balances, contacts, transactions and amounts are sample data. It does not process payments, connect to UPI, banks or cards, access contacts, or create real payment QR codes.
+See [Security and release plan](docs/SECURITY_AND_RELEASE.md) for the security baseline and remaining release gates.
 
-Before a public Play Store release, the project still needs:
-- Real localization with translated strings, plural rules and RTL layouts
-- Persistent storage, privacy controls and secure authentication
-- Accessibility, small-screen and low-end-device testing
-- Automated tests and a successful Android release build
-- A properly authorized payment-provider integration and required legal/compliance review before any real-money feature is enabled
-
-Never collect or store UPI PINs, card PINs, passwords or banking credentials in the app. Payment authorization must be handled by the authorized provider's approved flow.
+Never collect or store UPI PINs, card PINs, CVV, OTPs or banking passwords. Real payment authorization must use an authorized provider's approved flow, with server-side verification and appropriate legal/compliance review. Provider account eligibility requirements must not be bypassed.
