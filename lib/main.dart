@@ -139,57 +139,221 @@ void _showDemo(BuildContext context, String title, String message) {
 class HomePage extends StatelessWidget {
   final VoidCallback onSend, onScan, onRewards;
   const HomePage({super.key, required this.onSend, required this.onScan, required this.onRewards});
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return CustomScrollView(slivers: [
-      SliverPadding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 28), sliver: SliverList(delegate: SliverChildListDelegate([
-        Row(children: [
-          Container(width: 46, height: 46, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF766BFA), Color(0xFF5144D8)]), borderRadius: BorderRadius.circular(16)), child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 29)),
-          const SizedBox(width: 12),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('FASTPAY', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: cs.primary)), Text('Good afternoon 👋', style: Theme.of(context).textTheme.bodySmall)]),
-          const Spacer(),
-          IconButton.filledTonal(onPressed: () => _showDemo(context, 'Notifications', 'You are all caught up.'), icon: const Icon(Icons.notifications_none_rounded)),
-          const SizedBox(width: 6),
-          CircleAvatar(backgroundColor: cs.primaryContainer, child: Icon(Icons.person_rounded, color: cs.primary)),
-        ]),
-        const SizedBox(height: 24),
-        const BalanceCard(),
-        const SizedBox(height: 22),
-        Row(children: [
-          Expanded(child: _ActionTile(icon: Icons.arrow_upward_rounded, label: 'Send', color: const Color(0xFF6659E8), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendMoneyPage())))),
-          const SizedBox(width: 12),
-          Expanded(child: _ActionTile(icon: Icons.qr_code_scanner_rounded, label: 'Scan', color: const Color(0xFF16A68A), onTap: onScan)),
-          const SizedBox(width: 12),
-          Expanded(child: _ActionTile(icon: Icons.account_balance_wallet_outlined, label: 'Add money', color: const Color(0xFFEF9A42), onTap: () => _showDemo(context, 'Add money', 'Wallet top-ups are disabled in this UI prototype.'))),
-          const SizedBox(width: 12),
-          Expanded(child: _ActionTile(icon: Icons.more_horiz_rounded, label: 'More', color: const Color(0xFFDB6B9C), onTap: () => _showDemo(context, 'More services', 'Bill payments, mobile recharge and other services can be added here.'))),
-        ]),
-        const SizedBox(height: 28),
-        _SectionHeader(title: 'People', trailing: 'See all', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendMoneyPage()))),
-        const SizedBox(height: 14),
-        SizedBox(height: 100, child: ListView(scrollDirection: Axis.horizontal, children: const [
-          _Person(name: 'Aarav', initials: 'A', color: Color(0xFF5B75D8)),
-          _Person(name: 'Anaya', initials: 'A', color: Color(0xFFE38C72)),
-          _Person(name: 'Rohan', initials: 'R', color: Color(0xFF27A58C)),
-          _Person(name: 'Sara', initials: 'S', color: Color(0xFFB16BD2)),
-          _Person(name: 'Kabir', initials: 'K', color: Color(0xFFD5A13D)),
-        ])),
-        const SizedBox(height: 26),
-        _SectionHeader(title: 'Recent activity', trailing: 'View all', onTap: () => _showDemo(context, 'Activity', 'Open Activity from the bottom navigation to view the demo history.')),
-        const SizedBox(height: 8),
-        const TransactionRow(name: 'Coffee House', detail: 'Today · 10:42 AM', amount: '- ₹180', icon: Icons.coffee_rounded, color: Color(0xFFE8A15B)),
-        const TransactionRow(name: 'Aarav Sharma', detail: 'Yesterday · 6:18 PM', amount: '+ ₹500', icon: Icons.person_rounded, color: Color(0xFF6C80D9), incoming: true),
-        const TransactionRow(name: 'Metro Recharge', detail: 'Yesterday · 9:05 AM', amount: '- ₹120', icon: Icons.train_rounded, color: Color(0xFF46A994)),
-        const SizedBox(height: 18),
-        Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: cs.secondaryContainer.withValues(alpha: .55), borderRadius: BorderRadius.circular(22)), child: Row(children: [
-          Icon(Icons.stars_rounded, size: 34, color: cs.primary), const SizedBox(width: 12),
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Little perks, big smiles', style: TextStyle(fontWeight: FontWeight.bold)), Text('Explore rewards in FastPay', style: TextStyle(fontSize: 12))])),
-          TextButton(onPressed: onRewards, child: const Text('Explore')),
-        ])),
-      ]))),
-    ]);
+    final width = MediaQuery.sizeOf(context).width;
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF174EA6), Color(0xFF3478D4), Color(0xFF72A9EA)],
+                ),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(
+                        width: 43, height: 43,
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), borderRadius: BorderRadius.circular(15)),
+                        child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 27),
+                      ),
+                      const SizedBox(width: 11),
+                      const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('FASTPAY', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                        Text('Payments made simple', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                      ]),
+                      const Spacer(),
+                      IconButton(
+                        tooltip: 'Scan QR code (demo)',
+                        onPressed: onScan,
+                        style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .16)),
+                        icon: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white),
+                      ),
+                      const SizedBox(width: 5),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(30),
+                        onTap: () => _showDemo(context, 'Your profile', 'Profile and account features are shown in this demo.'),
+                        child: const CircleAvatar(radius: 20, backgroundColor: Colors.white, child: Icon(Icons.person_rounded, color: Color(0xFF245DAA))),
+                      ),
+                    ]),
+                    const SizedBox(height: 28),
+                    const Text('Hello there 👋', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                    const SizedBox(height: 5),
+                    const Text('Who would you like\nto pay today?', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -.5)),
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17)),
+                      child: Row(children: [
+                        const Icon(Icons.search_rounded, color: Color(0xFF667085)),
+                        const SizedBox(width: 10),
+                        const Expanded(child: Text('Pay by name, phone or UPI ID', style: TextStyle(color: Color(0xFF667085), fontSize: 13))),
+                        Icon(Icons.arrow_forward_rounded, color: cs.primary),
+                      ]),
+                    ),
+                    const SizedBox(height: 17),
+                    Row(children: [
+                      Expanded(child: _HeaderAction(icon: Icons.qr_code_scanner_rounded, label: 'Scan any QR', onTap: onScan)),
+                      const SizedBox(width: 10),
+                      Expanded(child: _HeaderAction(icon: Icons.account_balance_rounded, label: 'Bank transfer', onTap: () => _showDemo(context, 'Bank transfer', 'Bank transfers are not active in this prototype.'))),
+                      const SizedBox(width: 10),
+                      Expanded(child: _HeaderAction(icon: Icons.phone_android_rounded, label: 'Mobile', onTap: () => _showDemo(context, 'Mobile recharge', 'Mobile recharge is a planned demo section.'))),
+                    ]),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
+            sliver: SliverList(delegate: SliverChildListDelegate([
+              Row(children: [
+                Text('People', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                const Spacer(),
+                TextButton(onPressed: onSend, child: const Text('See all')),
+              ]),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 105,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: const [
+                    _Person(name: 'Aarav', initials: 'A', color: Color(0xFF5378CE)),
+                    _Person(name: 'Anaya', initials: 'A', color: Color(0xFFE38C72)),
+                    _Person(name: 'Rohan', initials: 'R', color: Color(0xFF27A58C)),
+                    _Person(name: 'Sara', initials: 'S', color: Color(0xFFB16BD2)),
+                    _Person(name: 'Kabir', initials: 'K', color: Color(0xFFD5A13D)),
+                    _Person(name: 'Ishita', initials: 'I', color: Color(0xFF568EAA)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 19),
+              Row(children: [
+                Text('Business and bills', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                const Spacer(),
+                TextButton(onPressed: () => _showDemo(context, 'Explore services', 'Bill payments and merchant services are planned for a future release.'), child: const Text('Explore')),
+              ]),
+              const SizedBox(height: 7),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                _ServiceChip(icon: Icons.phone_android_rounded, label: 'Mobile'),
+                _ServiceChip(icon: Icons.lightbulb_outline_rounded, label: 'Electricity'),
+                _ServiceChip(icon: Icons.water_drop_outlined, label: 'Water'),
+                _ServiceChip(icon: Icons.wifi_rounded, label: 'Broadband'),
+                _ServiceChip(icon: Icons.credit_card_rounded, label: 'Credit card'),
+                _ServiceChip(icon: Icons.directions_bus_rounded, label: 'Travel'),
+              ]),
+              const SizedBox(height: 24),
+              Text('Promotions', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              Container(
+                width: width,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [Color(0xFF123D72), Color(0xFF2369A8)]),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Row(children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('A smarter way\nto manage money', style: TextStyle(color: Colors.white, fontSize: 20, height: 1.2, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 7),
+                    const Text('Explore money tips and learning missions.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    const SizedBox(height: 13),
+                    TextButton(
+                      style: TextButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF174EA6)),
+                      onPressed: onRewards,
+                      child: const Text('Explore now'),
+                    ),
+                  ])),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD987), size: 65),
+                ]),
+              ),
+              const SizedBox(height: 24),
+              Row(children: [
+                Text('Recent activity', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                const Spacer(),
+                TextButton(onPressed: () => _showDemo(context, 'Payment activity', 'Open Activity from the bottom navigation to view sample entries.'), child: const Text('View all')),
+              ]),
+              const SizedBox(height: 4),
+              const TransactionRow(name: 'Coffee House', detail: 'Today · 10:42 AM · Demo', amount: '- ₹180', icon: Icons.coffee_rounded, color: Color(0xFFE8A15B)),
+              const Divider(height: 1),
+              const TransactionRow(name: 'Aarav Sharma', detail: 'Yesterday · 6:18 PM · Demo', amount: '+ ₹500', icon: Icons.person_rounded, color: Color(0xFF6C80D9), incoming: true),
+              const Divider(height: 1),
+              const TransactionRow(name: 'Metro Recharge', detail: 'Yesterday · 9:05 AM · Demo', amount: '- ₹120', icon: Icons.train_rounded, color: Color(0xFF46A994)),
+              const SizedBox(height: 18),
+              Card(
+                elevation: 0,
+                color: cs.surfaceContainerHighest.withValues(alpha: .55),
+                child: ListTile(
+                  leading: Icon(Icons.account_balance_outlined, color: cs.primary),
+                  title: const Text('Check account balance', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('Bank connection is not enabled in this demo.'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _showDemo(context, 'Check balance', 'A bank account connection is not configured.'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Center(child: Text('FastPay preview · No real payments are processed', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey))),
+            ])),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendMoneyPage())),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('New Payment', style: TextStyle(fontWeight: FontWeight.w700)),
+      ),
+    );
   }
+}
+
+class _HeaderAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _HeaderAction({required this.icon, required this.label, required this.onTap});
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(15),
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 5),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(15)),
+      child: Column(children: [
+        Icon(icon, color: Colors.white, size: 22),
+        const SizedBox(height: 7),
+        Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
+      ]),
+    ),
+  );
+}
+
+class _ServiceChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _ServiceChip({required this.icon, required this.label});
+  @override
+  Widget build(BuildContext context) => ActionChip(
+    onPressed: () => _showDemo(context, label, '$label is a visual preview. No bill or payment will be submitted.'),
+    avatar: Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
+    label: Text(label),
+    side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+  );
 }
 
 class BalanceCard extends StatelessWidget {
