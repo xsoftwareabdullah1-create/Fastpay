@@ -47,6 +47,7 @@ class _FastPayShellState extends State<FastPayShell> {
       HomePage(onSend: () => setState(() => tab = 0), onScan: () => _showDemo(context, 'Scan & Pay', 'Camera and real QR payment processing will be connected only after a secure payment-provider integration.'), onRewards: () => setState(() => tab = 2)),
       const ActivityPage(),
       const RewardsPage(),
+      const MoneyLabPage(),
       ProfilePage(onTheme: widget.onTheme, onLanguage: widget.onLanguage, language: widget.language, dark: widget.dark),
     ];
     return Scaffold(
@@ -58,6 +59,7 @@ class _FastPayShellState extends State<FastPayShell> {
           NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.receipt_long_rounded), label: 'Activity'),
           NavigationDestination(icon: Icon(Icons.card_giftcard_rounded), label: 'Rewards'),
+          NavigationDestination(icon: Icon(Icons.auto_awesome_rounded), label: 'Money Lab'),
           NavigationDestination(icon: Icon(Icons.person_rounded), label: 'Profile'),
         ],
       ),
@@ -272,4 +274,75 @@ class ProfilePage extends StatelessWidget {
     ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.info_outline_rounded), title: const Text('About FastPay'), subtitle: const Text('Version 1.0.0 · UI prototype')),
     const SizedBox(height: 18), const Text('FastPay is a demo interface. It does not provide financial services or process payments.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey)),
   ]));
+}
+
+/// FastPay's signature feature: a playful, local-only money skills studio.
+class MoneyLabPage extends StatefulWidget {
+  const MoneyLabPage({super.key});
+  @override
+  State<MoneyLabPage> createState() => _MoneyLabPageState();
+}
+class _MoneyLabPageState extends State<MoneyLabPage> {
+  int completed = 2;
+  double weeklyPlan = 1200;
+  final List<String> missions = [
+    'Separate needs from wants',
+    'Build a tiny emergency buffer',
+    'Compare prices before buying',
+    'Plan one no-spend afternoon',
+  ];
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Money Lab'), actions: [
+        IconButton(onPressed: () => _showDemo(context, 'Money Lab', 'Progress is illustrative and stays in this demo. No bank or payment data is used.'), icon: const Icon(Icons.info_outline_rounded)),
+      ]),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF173D50), Color(0xFF176E72), Color(0xFF43A58A)]),
+            borderRadius: BorderRadius.circular(26),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [const Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD987)), const SizedBox(width: 8), Text('FASTPAY ORIGINAL', style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.bold))]),
+            const SizedBox(height: 18),
+            const Text('Small steps.\nSmarter money habits.', style: TextStyle(color: Colors.white, fontSize: 27, height: 1.12, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
+            Text('A friendly space to practise planning, saving and thoughtful spending.', style: TextStyle(color: Colors.white.withValues(alpha: .82), height: 1.4)),
+            const SizedBox(height: 20),
+            Row(children: [const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFFD987)), const SizedBox(width: 6), const Text('2-day learning streak', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)), const Spacer(), Text('$completed / 4 missions', style: const TextStyle(color: Colors.white70, fontSize: 12))]),
+          ]),
+        ),
+        const SizedBox(height: 24),
+        Text('Your weekly plan', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 6),
+        const Text('Adjust a practice budget. This is a learning exercise, not a real wallet limit.', style: TextStyle(fontSize: 12, color: Colors.grey)),
+        const SizedBox(height: 14),
+        Card(elevation: 0, child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [const Text('Practice budget', style: TextStyle(fontWeight: FontWeight.w700)), const Spacer(), Text('₹${weeklyPlan.round()}', style: TextStyle(color: cs.primary, fontSize: 20, fontWeight: FontWeight.w800))]),
+          Slider(value: weeklyPlan, min: 300, max: 5000, divisions: 47, label: '₹${weeklyPlan.round()}', onChanged: (v) => setState(() => weeklyPlan = v)),
+          const Row(children: [Text('₹300', style: TextStyle(fontSize: 11, color: Colors.grey)), Spacer(), Text('₹5,000', style: TextStyle(fontSize: 11, color: Colors.grey))]),
+        ]))),
+        const SizedBox(height: 24),
+        Text('Your missions', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 6),
+        const Text('Complete bite-sized challenges and build confidence.', style: TextStyle(fontSize: 12, color: Colors.grey)),
+        const SizedBox(height: 12),
+        ...List.generate(missions.length, (i) => Card(elevation: 0, margin: const EdgeInsets.only(bottom: 9), child: CheckboxListTile(
+          value: i < completed,
+          onChanged: (v) => setState(() => completed = v == true ? (completed < i + 1 ? i + 1 : completed) : (completed > i ? i : completed)),
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(missions[i], style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: const Text('A quick practice challenge', style: TextStyle(fontSize: 11)),
+        ))),
+        const SizedBox(height: 12),
+        Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: cs.secondaryContainer.withValues(alpha: .5), borderRadius: BorderRadius.circular(18)), child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.lightbulb_outline_rounded), SizedBox(width: 10),
+          Expanded(child: Text('FastPay idea: financial confidence should feel simple, positive and accessible—not stressful.', style: TextStyle(fontSize: 12, height: 1.4))),
+        ])),
+      ]),
+    );
+  }
 }
