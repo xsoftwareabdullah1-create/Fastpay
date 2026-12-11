@@ -508,23 +508,6 @@ class BalanceCard extends StatelessWidget {
   );
 }
 
-class _ActionTile extends StatelessWidget {
-  final IconData icon; final String label; final Color color; final VoidCallback onTap;
-  const _ActionTile({required this.icon, required this.label, required this.color, required this.onTap});
-  @override
-  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(20), child: Column(children: [
-    Container(height: 58, width: 62, decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)), child: Icon(icon, color: color, size: 27)),
-    const SizedBox(height: 9), Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-  ]));
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title, trailing; final VoidCallback onTap;
-  const _SectionHeader({required this.title, required this.trailing, required this.onTap});
-  @override
-  Widget build(BuildContext context) => Row(children: [Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)), const Spacer(), TextButton(onPressed: onTap, child: Text(trailing))]);
-}
-
 class _Person extends StatelessWidget {
   final String name, initials; final Color color;
   const _Person({required this.name, required this.initials, required this.color});
