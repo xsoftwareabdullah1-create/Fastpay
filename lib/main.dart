@@ -66,14 +66,14 @@ class _FastPayAppState extends State<FastPayApp> {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF6558E8);
+    const seed = Color(0xFF2563EB);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'FastPay',
       locale: languageLocales[language] ?? const Locale('en'),
       supportedLocales: languageLocales.values.toList(),
       themeMode: mode,
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seed), useMaterial3: true, scaffoldBackgroundColor: const Color(0xFFF7F7FC), fontFamily: 'Roboto'),
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seed), useMaterial3: true, scaffoldBackgroundColor: const Color(0xFFF5F7FA), fontFamily: 'Roboto'),
       darkTheme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark), useMaterial3: true, brightness: Brightness.dark),
       builder: (context, child) {
         final rtl = language == 'اردو' || language == 'العربية';
@@ -172,7 +172,7 @@ class HomePage extends StatelessWidget {
                       ),
                       const SizedBox(width: 11),
                       const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('FASTPAY', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                        Text('FASTPAY', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
                         Text('Payments made simple', style: TextStyle(color: Colors.white70, fontSize: 11)),
                       ]),
                       const Spacer(),
@@ -190,7 +190,7 @@ class HomePage extends StatelessWidget {
                       ),
                     ]),
                     const SizedBox(height: 28),
-                    const Text('Hello there 👋', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                    const Text('Hello there', style: TextStyle(color: Colors.white70, fontSize: 14)),
                     const SizedBox(height: 5),
                     const Text('Who would you like\nto pay today?', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -.5)),
                     const SizedBox(height: 20),
@@ -262,23 +262,23 @@ class HomePage extends StatelessWidget {
                 width: width,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF123D72), Color(0xFF2369A8)]),
+                  color: cs.surface, border: Border.all(color: cs.outlineVariant),
                   borderRadius: BorderRadius.circular(22),
                 ),
                 child: Row(children: [
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('A smarter way\nto manage money', style: TextStyle(color: Colors.white, fontSize: 20, height: 1.2, fontWeight: FontWeight.w800)),
+                    Text('A smarter way\nto manage money', style: TextStyle(color: cs.onSurface, fontSize: 20, height: 1.2, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 7),
-                    const Text('Explore money tips and learning missions.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    Text('Explore money tips and learning missions.', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
                     const SizedBox(height: 13),
                     TextButton(
-                      style: TextButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF174EA6)),
+                      style: TextButton.styleFrom(backgroundColor: cs.primaryContainer, foregroundColor: cs.primary),
                       onPressed: onRewards,
                       child: const Text('Explore now'),
                     ),
                   ])),
                   const SizedBox(width: 8),
-                  const Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD987), size: 65),
+                  Icon(Icons.trending_up_rounded, color: cs.primary, size: 52),
                 ]),
               ),
               const SizedBox(height: 24),
@@ -598,20 +598,20 @@ class RewardsPage extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(23),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF34227C), Color(0xFF6958D9), Color(0xFF9A83EA)]),
+            color: cs.surfaceContainerHighest, border: Border.all(color: cs.outlineVariant),
             borderRadius: BorderRadius.circular(27),
           ),
           child: Stack(children: [
-            const Positioned(right: 0, top: 0, child: Icon(Icons.auto_awesome_rounded, color: Color(0x66FFFFFF), size: 86)),
+            
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(30)), child: const Text('FASTPAY PERKS', style: TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.bold))),
               const SizedBox(height: 22),
               const Text('Little joys.
 Lovely surprises.', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.1, fontWeight: FontWeight.w900)),
               const SizedBox(height: 9),
-              const Text('Discover sample offers picked for your everyday.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              Text('Explore sample offers and promotions.', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
               const SizedBox(height: 18),
-              OutlinedButton.icon(onPressed: () => _showDemo(context, 'Coming soon', 'Reward redemption will be added after a verified rewards service is available.'), icon: const Icon(Icons.explore_outlined, size: 17), label: const Text('Explore offers'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70))),
+              OutlinedButton.icon(onPressed: () => _showDemo(context, 'Coming soon', 'Reward redemption will be added after a verified rewards service is available.'), icon: const Icon(Icons.explore_outlined, size: 17), label: const Text('Explore offers'), style: OutlinedButton.styleFrom(foregroundColor: cs.primary, side: BorderSide(color: cs.outline))),
             ]),
           ]),
         ),
@@ -773,17 +773,17 @@ class _MoneyLabPageState extends State<MoneyLabPage> {
         Container(
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF173D50), Color(0xFF176E72), Color(0xFF43A58A)]),
+            color: cs.surfaceContainerHighest, border: Border.all(color: cs.outlineVariant),
             borderRadius: BorderRadius.circular(26),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [const Icon(Icons.auto_awesome_rounded, color: Color(0xFFFFD987)), const SizedBox(width: 8), Text('FASTPAY ORIGINAL', style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.bold))]),
+            Row(children: [Icon(Icons.insights_outlined, color: cs.primary), const SizedBox(width: 8), Text('FASTPAY ORIGINAL', style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.bold))]),
             const SizedBox(height: 18),
-            const Text('Small steps.\nSmarter money habits.', style: TextStyle(color: Colors.white, fontSize: 27, height: 1.12, fontWeight: FontWeight.w800)),
+            Text('Build smarter money habits', style: TextStyle(color: cs.onSurface, fontSize: 25, height: 1.12, fontWeight: FontWeight.w800)),
             const SizedBox(height: 10),
-            Text('A friendly space to practise planning, saving and thoughtful spending.', style: TextStyle(color: Colors.white.withValues(alpha: .82), height: 1.4)),
+            Text('Practise planning, saving and thoughtful spending.', style: TextStyle(color: cs.onSurfaceVariant, height: 1.4)),
             const SizedBox(height: 20),
-            Row(children: [const Icon(Icons.local_fire_department_rounded, color: Color(0xFFFFD987)), const SizedBox(width: 6), const Text('2-day learning streak', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)), const Spacer(), Text('$completed / 4 missions', style: const TextStyle(color: Colors.white70, fontSize: 12))]),
+            Row(children: [Icon(Icons.local_fire_department_outlined, color: cs.primary), const SizedBox(width: 6), Text('Learning progress', style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w700)), const Spacer(), Text('$completed / 4 missions', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12))]),
           ]),
         ),
         const SizedBox(height: 24),
