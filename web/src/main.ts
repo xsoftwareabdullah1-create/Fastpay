@@ -15,6 +15,7 @@ let activityRows: Activity[] = localActivity;
 let demoBalance = localBalance;
 let demoUser = localUser;
 let apiStatus = "Connecting to demo API…";
+let lastSimulationId = "";
 const apiBaseValue = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 const apiBase = apiBaseValue.endsWith("/") ? apiBaseValue.slice(0, -1) : apiBaseValue;
 
@@ -76,6 +77,8 @@ function render(): void {
     <main class="main-area"><header class="topbar"><span>Personal</span><span class="topbar-right">${getModeLabel()} <span class="avatar small">D</span></span></header><div class="content">${content}</div><footer>FastPay prototype <span>·</span> No real payments are processed</footer></main></div>
     <div class="toast ${notice ? "visible" : ""}" role="status">${notice}</div>
     <dialog id="send-dialog"><form method="dialog" id="send-form"><div class="dialog-head"><div><p class="eyebrow">SAFE PREVIEW</p><h2>Send demo amount</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div><p class="muted">This only creates a temporary on-screen simulation. No money will move.</p><label for="amount">Amount (₹)</label><input id="amount" inputmode="decimal" value="${amount}" min="1" max="5000" /><label for="recipient">Demo recipient</label><select id="recipient"><option>Sample Contact</option><option>Demo Store</option><option>Test Account</option></select><button class="primary-button full" value="confirm">Simulate demo transfer</button></form></dialog>
+    <dialog id="review-dialog"><div class="dialog-head"><div><p class="eyebrow">PAYMENT REVIEW</p><h2>Review demo payment</h2></div><button class="close-button" data-close="review" aria-label="Close">×</button></div><div class="review-summary"><span>Recipient</span><strong id="review-recipient">Sample Contact</strong><span>Demo amount</span><strong id="review-amount">₹250.00</strong><span>Payment type</span><strong>Simulation only</strong></div><p class="muted">This is a preview. It cannot debit an account or send money.</p><button class="primary-button full" data-action="confirm-demo">Confirm simulation</button></dialog>
+    <dialog id="receipt-dialog"><div class="dialog-head"><div><p class="eyebrow">DEMO RECEIPT</p><h2>Simulation recorded</h2></div><button class="close-button" data-close="receipt" aria-label="Close">×</button></div><div class="receipt-mark">DEMO</div><p id="receipt-copy" class="receipt-copy">No money was sent.</p><div class="receipt-id" id="receipt-id"></div><button class="primary-button full" data-close="receipt">Done</button></dialog>
     <dialog id="scan-dialog"><div class="dialog-head"><div><p class="eyebrow">CAMERA NOT CONNECTED</p><h2>Scan preview</h2></div><button class="close-button" data-close="scan" aria-label="Close">×</button></div><div class="scan-frame"><div class="scan-corners"></div><span>QR PREVIEW</span></div><p class="muted">This preview does not access your camera or read payment QR codes.</p><button class="primary-button full" data-action="simulate-scan">Show sample QR result</button><p id="scan-result" class="scan-result">${showDemoScan ? "FASTPAY-DEMO-QR-ONLY · Not payable" : ""}</p></dialog>
   `;
   appRoot.querySelectorAll<HTMLElement>("[data-page]").forEach(el => el.addEventListener("click", () => { page = el.dataset.page as Page; notice = ""; render(); }));
@@ -87,30 +90,62 @@ function render(): void {
   }));
   appRoot.querySelectorAll<HTMLElement>("[data-close]").forEach(el => el.addEventListener("click", () => (document.querySelector("#scan-dialog") as HTMLDialogElement).close()));
   const sendForm = document.querySelector<HTMLFormElement>("#send-form");
-  sendForm?.addEventListener("submit", async event => {
+  sendForm?.addEventListener("submit", event => {
     if ((event as SubmitEvent).submitter && ((event as SubmitEvent).submitter as HTMLButtonElement).value === "confirm") {
       event.preventDefault();
       const value = Number((document.querySelector("#amount") as HTMLInputElement).value);
       const recipient = (document.querySelector("#recipient") as HTMLSelectElement).value;
-      if (!Number.isFinite(value) || value <= 0 || value > 5000) { notice = "Enter a demo amount between ₹1 and ₹5,000."; render(); return; }
-      const submit = (event as SubmitEvent).submitter as HTMLButtonElement;
-      submit.disabled = true;
-      submit.textContent = "Processing simulation…";
-      try {
-        const response = await fetch(`${apiBase}/api/v1/demo/transfer`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ amount: value, recipient })
-        });
-        const result = await response.json() as { mode: string; processed: boolean; message: string };
-        if (!response.ok || result.mode !== "simulation" || result.processed !== false) throw new Error("Invalid demo response");
-        notice = `API confirmed: ${money(value)} simulated. No money was sent.`;
-      } catch {
-        notice = `Local preview only: ${money(value)} simulated. Demo API unavailable; no money was sent.`;
+      if (!Number.isFinite(value) || value <= 0 || value > 5000) {
+        notice = "Enter a demo amount between ₹1 and ₹5,000.";
+        render();
+        return;
       }
+      amount = String(value);
+      (document.querySelector("#review-amount") as HTMLElement).textContent = money(value);
+      (document.querySelector("#review-recipient") as HTMLElement).textContent = recipient;
       (document.querySelector("#send-dialog") as HTMLDialogElement).close();
-      render();
+      (document.querySelector("#review-dialog") as HTMLDialogElement).showModal();
     }
+  });
+  appRoot.querySelectorAll<HTMLElement>("[data-close]").forEach(el => el.addEventListener("click", () => {
+    const target = el.dataset.close;
+    (document.querySelector(target === "review" ? "#review-dialog" : target === "receipt" ? "#receipt-dialog" : "#scan-dialog") as HTMLDialogElement).close();
+  }));
+  appRoot.querySelector('[data-action="confirm-demo"]')?.addEventListener("click", async event => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const value = Number(amount);
+    const recipient = (document.querySelector("#review-recipient") as HTMLElement).textContent || "Demo recipient";
+    button.disabled = true;
+    button.textContent = "Recording simulation…";
+    let source = "Local demo only";
+    try {
+      const response = await fetch(`${apiBase}/api/v1/demo/transfer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: value, recipient })
+      });
+      const result = await response.json() as { mode: string; processed: boolean; message: string };
+      if (!response.ok || result.mode !== "simulation" || result.processed !== false) throw new Error("Invalid demo response");
+      source = "Java demo API";
+    } catch {
+      source = "Local fallback";
+    }
+    lastSimulationId = `FP-DEMO-${Date.now().toString().slice(-8)}`;
+    activityRows.unshift({
+      id: lastSimulationId,
+      title: `Demo payment · ${recipient}`,
+      detail: `${source} · No money moved`,
+      amount: value,
+      direction: "out",
+      date: "Just now",
+      status: "Pending"
+    });
+    (document.querySelector("#review-dialog") as HTMLDialogElement).close();
+    notice = `${money(value)} demo simulation recorded. No money was sent.`;
+    render();
+    (document.querySelector("#receipt-copy") as HTMLElement).textContent = `${money(value)} for ${recipient}. This is only a local/API simulation; no account was charged and no payment was made.`;
+    (document.querySelector("#receipt-id") as HTMLElement).textContent = `Reference: ${lastSimulationId}`;
+    (document.querySelector("#receipt-dialog") as HTMLDialogElement).showModal();
   });
 }
 render();
