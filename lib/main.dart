@@ -831,17 +831,18 @@ class ProfilePage extends StatelessWidget {
         Card(elevation: 0, child: Column(children: [
           _ProfileMenuTile(icon: Icons.shield_outlined, title: 'Security centre', subtitle: 'App lock, biometrics and safety', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityCentrePage()))),
           const Divider(height: 1, indent: 62),
-          _ProfileMenuTile(icon: Icons.help_outline_rounded, title: 'Help & support', subtitle: 'FAQs and assistance', onTap: () => _showDemo(context, 'Help & support', 'Support channels will be added before public release.')),
+          _ProfileMenuTile(icon: Icons.help_outline_rounded, title: 'Help & support', subtitle: 'FAQs and assistance', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FastPayInfoPage(title: 'Help & support', intro: 'FastPay is a prototype app. Here are quick answers about the current demo.', sections: [('Can I send real money?', 'No. All send flows are simulations. No account is debited and no recipient receives funds.'), ('Does QR scanning work?', 'No. The current screen shows a sample QR preview and does not access your camera.'), ('Where can I report a bug?', 'Open the FastPay GitHub Issues page from the project website. Hide personal information in screenshots.'), ('What should I never share?', 'Never share your UPI PIN, OTP, CVV, card PIN, bank password or other financial credentials.')]))))),
           const Divider(height: 1, indent: 62),
-          _ProfileMenuTile(icon: Icons.privacy_tip_outlined, title: 'Privacy', subtitle: 'Data and privacy information', onTap: () => _showDemo(context, 'Privacy', 'FastPay is currently a local UI prototype and has no connected financial account.')),
+          _ProfileMenuTile(icon: Icons.privacy_tip_outlined, title: 'Privacy', subtitle: 'Data and privacy information', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FastPayInfoPage(title: 'Privacy', intro: 'FastPay is currently a prototype and does not connect to financial accounts.', sections: [('Demo data', 'Sample activity and transfer information is illustrative and may be held temporarily in the app session.'), ('Preferences', 'Theme and language preferences may be saved locally on your device.'), ('Financial credentials', 'The prototype does not need your UPI PIN, OTP, CVV, card PIN or bank password. Do not enter these details.'), ('Third-party services', 'Any future external services will be described before they are connected.')]))))),
         ])),
         const SizedBox(height: 20),
         const _ProfileSectionLabel('ABOUT'),
-        Card(elevation: 0, child: const ListTile(
-          leading: _ProfileIcon(icon: Icons.bolt_rounded),
-          title: Text('FastPay', style: TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('Version 1.1.0 · UI prototype'),
-          trailing: Icon(Icons.chevron_right_rounded),
+        Card(elevation: 0, child: ListTile(
+          leading: const _ProfileIcon(icon: Icons.bolt_rounded),
+          title: const Text('FastPay', style: TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: const Text('Version 1.1.0 · UI prototype'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FastPayInfoPage(title: 'About FastPay', intro: 'FastPay is an independent app project focused on a clean, understandable payment experience.', sections: [('Current status', 'This build is a UI prototype. Real payment services, bank connections and production accounts are not active.'), ('What is included', 'Home, sample activity, rewards preview, Money Lab, profile preferences and demo send/scan flows.'), ('Development', 'Flutter and Dart power the shared mobile interface. Supporting web and service components are developed separately.')]))),
         )),
         const SizedBox(height: 18),
         const Text('FastPay preview', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
@@ -940,6 +941,53 @@ class _MoneyLabPageState extends State<MoneyLabPage> {
           Expanded(child: Text('FastPay idea: financial confidence should feel simple, positive and accessible—not stressful.', style: TextStyle(fontSize: 12, height: 1.4))),
         ])),
       ]),
+    );
+  }
+}
+
+
+class FastPayInfoPage extends StatelessWidget {
+  final String title;
+  final String intro;
+  final List<(String, String)> sections;
+  const FastPayInfoPage({super.key, required this.title, required this.intro, required this.sections});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: .55), borderRadius: BorderRadius.circular(18)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.info_outline_rounded, color: cs.primary, size: 27),
+              const SizedBox(height: 12),
+              Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 7),
+              Text(intro, style: TextStyle(color: cs.onSurfaceVariant, height: 1.5)),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          ...sections.map((section) => Card(
+            elevation: 0,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(section.$1, style: const TextStyle(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 7),
+                Text(section.$2, style: TextStyle(color: cs.onSurfaceVariant, height: 1.5)),
+              ]),
+            ),
+          )),
+          const SizedBox(height: 10),
+          const Text('FastPay preview · No real payments, bank connections or financial services are active.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey, height: 1.5)),
+        ],
+      ),
     );
   }
 }
