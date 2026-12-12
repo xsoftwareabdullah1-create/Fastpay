@@ -102,7 +102,7 @@ class _FastPayShellState extends State<FastPayShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(onSend: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendMoneyPage())), onScan: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPreviewPage())), onRewards: () => setState(() => tab = 2)),
+      HomePage(onSend: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendMoneyPage())), onScan: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPreviewPage())), onRewards: () => setState(() => tab = 2), onActivity: () => setState(() => tab = 1)),
       const ActivityPage(),
       const RewardsPage(),
       const MoneyLabPage(),
@@ -278,8 +278,8 @@ class SecurityCentrePage extends StatelessWidget {
 }
 
 class HomePage extends StatelessWidget {
-  final VoidCallback onSend, onScan, onRewards;
-  const HomePage({super.key, required this.onSend, required this.onScan, required this.onRewards});
+  final VoidCallback onSend, onScan, onRewards, onActivity;
+  const HomePage({super.key, required this.onSend, required this.onScan, required this.onRewards, required this.onActivity});
 
   @override
   Widget build(BuildContext context) {
@@ -331,15 +331,22 @@ class HomePage extends StatelessWidget {
                     const SizedBox(height: 5),
                     const Text('Who would you like\nto pay today?', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -.5)),
                     const SizedBox(height: 20),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17)),
-                      child: Row(children: [
-                        const Icon(Icons.search_rounded, color: Color(0xFF667085)),
-                        const SizedBox(width: 10),
-                        const Expanded(child: Text('Pay by name, phone or UPI ID', style: TextStyle(color: Color(0xFF667085), fontSize: 13))),
-                        Icon(Icons.arrow_forward_rounded, color: cs.primary),
-                      ]),
+                    Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(17),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(17),
+                        onTap: onSend,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+                          child: Row(children: [
+                            const Icon(Icons.search_rounded, color: Color(0xFF667085)),
+                            const SizedBox(width: 10),
+                            const Expanded(child: Text('Search demo contacts', style: TextStyle(color: Color(0xFF667085), fontSize: 13))),
+                            Icon(Icons.arrow_forward_rounded, color: cs.primary),
+                          ]),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 17),
                     Row(children: [
@@ -422,7 +429,7 @@ class HomePage extends StatelessWidget {
               Row(children: [
                 Text('Recent activity', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                 const Spacer(),
-                TextButton(onPressed: () => _showDemo(context, 'Payment activity', 'Open Activity from the bottom navigation to view sample entries.'), child: const Text('View all')),
+                TextButton(onPressed: onActivity, child: const Text('View all')),
               ]),
               const SizedBox(height: 4),
               const TransactionRow(name: 'Coffee House', detail: 'Today · 10:42 AM · Demo', amount: '- ₹180', icon: Icons.coffee_rounded, color: Color(0xFFE8A15B)),
